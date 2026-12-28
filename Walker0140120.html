@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Yobih APKs</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+    }
+    .admin-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid #2a2a4a;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #0f0f1a;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      border: 2px solid transparent;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 1rem;
+      transition: background 0.3s;
+    }
+    .btn:hover {
+      background: #00cc7a;
+    }
+    .btn-danger {
+      background: #ff4d4d;
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #cc0000;
+    }
+    .apps-list {
+      margin-top: 1rem;
+    }
+    .app-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: #0f0f1a;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+    }
+    .login-box {
+      max-width: 400px;
+      margin: 4rem auto;
+      text-align: center;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <span class="logo-icon">🔒</span>
+        <span class="logo-text">Yobih <span>Admin</span></span>
+      </div>
+      <a href="index.html" style="color:var(--accent);text-decoration:none;">← Back to Site</a>
+    </nav>
+  </header>
+
+  <div id="login-section" class="login-box admin-card">
+    <h2>Admin Login</h2>
+    <p style="color:var(--muted);margin-bottom:1.5rem;">Enter the admin password to manage Premod apps.</p>
+    <div class="form-group">
+      <input type="password" id="admin-password" placeholder="Enter password">
+    </div>
+    <button class="btn" onclick="login()">Login</button>
+    <p id="login-error" style="color:#ff4d4d;margin-top:1rem;" class="hidden">Incorrect password</p>
+  </div>
+
+  <div id="admin-section" class="admin-container hidden">
+    <div class="admin-card">
+      <h2>Add New Premod App</h2>
+      <form id="add-app-form">
+        <div class="form-group">
+          <label>App Name</label>
+          <input type="text" id="app-name" required placeholder="e.g. Spotify Premod">
+        </div>
+        <div class="form-group">
+          <label>Version</label>
+          <input type="text" id="app-version" placeholder="e.g. v8.9.xx">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="app-description" rows="3" placeholder="Short description of features..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Icon URL (optional)</label>
+          <input type="url" id="app-icon" placeholder="https://example.com/icon.png">
+        </div>
+        <div class="form-group">
+          <label>Download URL (APK link)</label>
+          <input type="url" id="app-download" required placeholder="https://example.com/app.apk or Google Drive link">
+        </div>
+        <button type="submit" class="btn">Add App</button>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h2>Manage Apps</h2>
+      <div id="admin-apps-list" class="apps-list"></div>
+      <div style="margin-top:1.5rem;">
+        <button class="btn" onclick="exportData()">Export Apps JSON</button>
+        <button class="btn btn-danger" onclick="resetData()">Reset to Default</button>
+      </div>
+      <p style="color:var(--muted);margin-top:1rem;font-size:0.9rem;">
+        Note: Changes are saved in your browser. Use Export to get the data and update the site files if needed for permanent storage.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "Walker0140120"; // Secret password matching the URL
+
+    function login() {
+      const pass = document.getElementById('admin-password').value;
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('admin-section').classList.remove('hidden');
+        renderAdminApps();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    function getApps() {
+      const stored = localStorage.getItem('yobihApps');
+      return stored ? JSON.parse(stored) : [];
+    }
+
+    function saveApps(apps) {
+      localStorage.setItem('yobihApps', JSON.stringify(apps));
+    }
+
+    function renderAdminApps() {
+      const apps = getApps();
+      const list = document.getElementById('admin-apps-list');
+      list.innerHTML = '';
+      
+      if (apps.length === 0) {
+        list.innerHTML = '<p style="color:var(--muted);">No apps yet. Add one above!</p>';
+        return;
+      }
+      
+      apps.forEach((app, index) => {
+        const item = document.createElement('div');
+        item.className = 'app-item';
+        item.innerHTML = `
+          <div>
+            <strong>${app.name}</strong> <span style="color:var(--muted);">${app.version || ''}</span>
+          </div>
+          <button class="btn btn-danger" onclick="deleteApp(${index})">Delete</button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function deleteApp(index) {
+      if (confirm('Delete this app?')) {
+        const apps = getApps();
+        apps.splice(index, 1);
+        saveApps(apps);
+        renderAdminApps();
+      }
+    }
+
+    document.getElementById('add-app-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const apps = getApps();
+      const newApp = {
+        id: Date.now(),
+        name: document.getElementById('app-name').value,
+        version: document.getElementById('app-version').value,
+        description: document.getElementById('app-description').value,
+        icon: document.getElementById('app-icon').value || 'https://via.placeholder.com/80/2a2a4a/FFFFFF?text=APP',
+        downloadUrl: document.getElementById('app-download').value
+      };
+      apps.push(newApp);
+      saveApps(apps);
+      renderAdminApps();
+      e.target.reset();
+      alert('App added successfully! Refresh the main site to see it.');
+    });
+
+    function exportData() {
+      const apps = getApps();
+      const data = JSON.stringify(apps, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'yobih-apps.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetData() {
+      if (confirm('Reset all apps to default? This cannot be undone.')) {
+        localStorage.removeItem('yobihApps');
+        renderAdminApps();
+        alert('Reset complete. Refresh the main page.');
+      }
+    }
+
+    // Allow Enter key to login
+    document.getElementById('admin-password').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+</body>
+</html>
