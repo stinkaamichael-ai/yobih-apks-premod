@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "name": "Spotify Premium Mod",
+    "version": "8.9.12",
+    "size": "45 MB",
+    "category": "Music",
+    "description": "Ad-free Spotify with unlimited skips, high quality audio, and all premium features unlocked. No login required for offline mode.",
+    "icon": "https://via.placeholder.com/150/1DB954/FFFFFF?text=Spotify",
+    "download": "https://example.com/spotify-premium.apk",
+    "downloads": 15420,
+    "rating": 4.8,
+    "modFeatures": ["Ad-free", "Unlimited skips", "Offline mode", "High quality"]
+  },
+  {
+    "id": 2,
+    "name": "YouTube Premium Mod",
+    "version": "19.34.37",
+    "size": "68 MB",
+    "category": "Video",
+    "description": "Watch YouTube without ads, background play, picture-in-picture, and download videos. Premium features unlocked.",
+    "icon": "https://via.placeholder.com/150/FF0000/FFFFFF?text=YT",
+    "download": "https://example.com/youtube-premium.apk",
+    "downloads": 28950,
+    "rating": 4.9,
+    "modFeatures": ["No ads", "Background play", "PiP", "Downloads"]
+  },
+  {
+    "id": 3,
+    "name": "Netflix Premium Mod",
+    "version": "8.120.0",
+    "size": "92 MB",
+    "category": "Streaming",
+    "description": "Full Netflix experience with all content unlocked, no region locks, and premium quality streaming.",
+    "icon": "https://via.placeholder.com/150/E50914/FFFFFF?text=NF",
+    "download": "https://example.com/netflix-premium.apk",
+    "downloads": 12300,
+    "rating": 4.7,
+    "modFeatures": ["All content", "No region lock", "HD quality", "Multiple profiles"]
+  },
+  {
+    "id": 4,
+    "name": "WhatsApp Plus Mod",
+    "version": "2.24.15",
+    "size": "38 MB",
+    "category": "Social",
+    "description": "Enhanced WhatsApp with themes, privacy features, dual accounts, and no restrictions.",
+    "icon": "https://via.placeholder.com/150/25D366/FFFFFF?text=WA",
+    "download": "https://example.com/whatsapp-plus.apk",
+    "downloads": 45600,
+    "rating": 4.6,
+    "modFeatures": ["Themes", "Privacy+", "Dual accounts", "Status download"]
+  },
+  {
+    "id": 5,
+    "name": "Instagram Premium Mod",
+    "version": "320.0.0",
+    "size": "55 MB",
+    "category": "Social",
+    "description": "Download stories, posts, and reels. Ghost mode, no ads, and advanced features unlocked.",
+    "icon": "https://via.placeholder.com/150/E4405F/FFFFFF?text=IG",
+    "download": "https://example.com/instagram-premium.apk",
+    "downloads": 19800,
+    "rating": 4.5,
+    "modFeatures": ["Story download", "Ghost mode", "No ads", "Repost"]
+  }
+]

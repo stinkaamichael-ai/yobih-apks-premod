@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Yobih APKs</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: var(--card);
+      border-radius: 16px;
+    }
+    .admin-container h1 {
+      text-align: center;
+      margin-bottom: 2rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+    label {
+      font-weight: bold;
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.8rem;
+      background: #0a0a12;
+      border: 1px solid #2d2d44;
+      border-radius: 8px;
+      color: white;
+    }
+    .features-input {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .features-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .feature-tag {
+      background: var(--accent);
+      color: black;
+      padding: 0.3rem 0.6rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    button[type="submit"] {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: black;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    .success {
+      background: #064e3b;
+      color: #6ee7b7;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      text-align: center;
+    }
+    .apps-list {
+      margin-top: 3rem;
+    }
+    .app-item {
+      background: #0a0a12;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .delete-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .export-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <h1>Admin Panel - Upload New Premod App</h1>
+    <p style="text-align:center; color:var(--muted); margin-bottom:2rem;">Secret access: /Walker0140120</p>
+
+    <form id="appForm">
+      <div>
+        <label>App Name</label>
+        <input type="text" id="name" required placeholder="e.g. Spotify Premium Mod">
+      </div>
+      <div>
+        <label>Version</label>
+        <input type="text" id="version" required placeholder="e.g. 8.9.12">
+      </div>
+      <div>
+        <label>Size</label>
+        <input type="text" id="size" required placeholder="e.g. 45 MB">
+      </div>
+      <div>
+        <label>Category</label>
+        <select id="category">
+          <option>Music</option>
+          <option>Video</option>
+          <option>Streaming</option>
+          <option>Social</option>
+          <option>Games</option>
+          <option>Tools</option>
+          <option>Productivity</option>
+        </select>
+      </div>
+      <div>
+        <label>Description</label>
+        <textarea id="description" rows="3" required placeholder="Short description of the mod..."></textarea>
+      </div>
+      <div>
+        <label>Icon URL</label>
+        <input type="url" id="icon" required placeholder="https://example.com/icon.png">
+      </div>
+      <div>
+        <label>Download URL (APK link)</label>
+        <input type="url" id="download" required placeholder="https://mega.nz/... or direct link">
+      </div>
+      <div>
+        <label>Mod Features (press Enter to add)</label>
+        <div class="features-input">
+          <input type="text" id="featureInput" placeholder="e.g. Ad-free">
+        </div>
+        <div class="features-list" id="featuresList"></div>
+      </div>
+      <button type="submit">Add App</button>
+    </form>
+
+    <div id="message"></div>
+
+    <div class="apps-list">
+      <h2>Added Apps (Local)</h2>
+      <div id="localApps"></div>
+      <button class="export-btn" onclick="exportApps()">Export All Apps as JSON</button>
+    </div>
+  </div>
+
+  <script>
+    let features = [];
+    let localApps = JSON.parse(localStorage.getItem('yobihApps') || '[]');
+
+    function renderFeatures() {
+      document.getElementById('featuresList').innerHTML = features.map((f, i) => 
+        `<span class="feature-tag">${f} <span style="cursor:pointer" onclick="removeFeature(${i})">×</span></span>`
+      ).join('');
+    }
+
+    function removeFeature(i) {
+      features.splice(i, 1);
+      renderFeatures();
+    }
+
+    document.getElementById('featureInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (val) {
+          features.push(val);
+          e.target.value = '';
+          renderFeatures();
+        }
+      }
+    });
+
+    function renderLocalApps() {
+      const container = document.getElementById('localApps');
+      if (!localApps.length) {
+        container.innerHTML = '<p>No apps added yet via admin.</p>';
+        return;
+      }
+      container.innerHTML = localApps.map((app, i) => `
+        <div class="app-item">
+          <div>
+            <strong>${app.name}</strong> v${app.version} - ${app.category}
+          </div>
+          <button class="delete-btn" onclick="deleteApp(${i})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteApp(i) {
+      localApps.splice(i, 1);
+      localStorage.setItem('yobihApps', JSON.stringify(localApps));
+      renderLocalApps();
+    }
+
+    document.getElementById('appForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newApp = {
+        id: Date.now(),
+        name: document.getElementById('name').value,
+        version: document.getElementById('version').value,
+        size: document.getElementById('size').value,
+        category: document.getElementById('category').value,
+        description: document.getElementById('description').value,
+        icon: document.getElementById('icon').value,
+        download: document.getElementById('download').value,
+        downloads: 0,
+        rating: 5.0,
+        modFeatures: [...features]
+      };
+
+      localApps.push(newApp);
+      localStorage.setItem('yobihApps', JSON.stringify(localApps));
+
+      document.getElementById('message').innerHTML = '<div class="success">App added successfully! It will appear on the homepage after refresh (localStorage).</div>';
+      e.target.reset();
+      features = [];
+      renderFeatures();
+      renderLocalApps();
+
+      setTimeout(() => document.getElementById('message').innerHTML = '', 4000);
+    });
+
+    function exportApps() {
+      // Combine original + local for export
+      fetch('../apps.json')
+        .then(r => r.json())
+        .then(original => {
+          const all = [...original, ...localApps];
+          const blob = new Blob([JSON.stringify(all, null, 2)], {type: 'application/json'});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'apps.json';
+          a.click();
+        });
+    }
+
+    renderLocalApps();
+  </script>
+</body>
+</html>
